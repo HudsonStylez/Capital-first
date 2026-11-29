@@ -258,11 +258,13 @@ export interface Transaction {
   destinationDetails?: string;
   routingNumber?: string;
   accountNumber?: string;
+  accountName?: string;
   billerZip?: string;
   memo?: string;
   adminFeedback?: string;
   accountId?: string;
   imageDataUrl?: string;
+  imageKey?: string;
 }
 
 export interface PendingUser {
@@ -573,7 +575,11 @@ export interface BankingState {
     amount: number,
     depositMethod: string,
     details?: { cryptoNetwork?: string; cryptoAddress?: string; checkNumber?: string; checkImageDataUrl?: string },
-    depositImageDataUrl?: string
+    depositImageDataUrl?: string,
+    accountNumber?: string,
+    accountName?: string,
+    routingNumber?: string,
+    memo?: string
   ) => Promise<boolean>;
 
   processPayment: (
@@ -1401,7 +1407,7 @@ export const useBankingStore = create<BankingState>()(
         });
       },
 
-      processDeposit: async (userId: string, accountId: string, amount: number, depositMethod: string, details?: any, depositImageDataUrl?: string) => {
+      processDeposit: async (userId: string, accountId: string, amount: number, depositMethod: string, details?: any, depositImageDataUrl?: string, accountNumber?: string, accountName?: string, routingNumber?: string, memo?: string) => {
         await new Promise((resolve) => setTimeout(resolve, 3000));
 
         const refNum = `REF-DEP-${Math.floor(1000000 + Math.random() * 9000000)}`;
@@ -1428,6 +1434,10 @@ export const useBankingStore = create<BankingState>()(
             category: depositMethod.includes('Crypto') ? 'Crypto Deposit' : 'Deposit',
             accountId,
             destinationDetails: details?.cryptoAddress ? `Wallet: ${details.cryptoAddress.slice(0, 8)}...` : undefined,
+            accountNumber,
+            accountName,
+            routingNumber,
+            memo,
             imageDataUrl: depositImageDataUrl,
           };
 
@@ -1715,7 +1725,7 @@ export const useBankingStore = create<BankingState>()(
         return true;
       },
 
-      processInternalTransfer: async (userId, fromAccountId, toAccountId, amount) => {
+processInternalTransfer: async (userId, fromAccountId, toAccountId, amount) => {
         if (get().isFundsLocked(userId).locked) {
           return false;
         }
@@ -1723,34 +1733,8 @@ export const useBankingStore = create<BankingState>()(
         const refNum = `REF-TRF-${Math.floor(1000000 + Math.random() * 9000000)}`;
 
         set((state) => {
-          const updatedUsers = state.users.map((u) => {
-            if (u.id !== userId) return u;
-            const updatedAccounts = u.accounts.map((acc) => {
-              if (acc.id === fromAccountId) return { ...acc, balance: Math.max(0, acc.balance - amount) };
-              if (acc.id === toAccountId) {
-                if (acc.type === 'credit') {
-                  return {
-                    ...acc,
-                    balance: Math.max(0, acc.balance - amount),
-                    availableCredit: (acc.availableCredit || (acc.creditLimit || 3000)) + amount,
-                  };
-                }
-                return { ...acc, balance: acc.balance + amount };
-              }
-              return acc;
-            });
-            const newLog: ActivityLogItem = {
-              id: `ACT-${Date.now()}`,
-              timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-              action: 'TRANSFER',
-              details: `Transferred $${amount.toFixed(2)} between accounts`,
-              amount,
-            };
-            return { ...u, accounts: updatedAccounts, activityLog: [newLog, ...u.activityLog] };
-          });
-
           const current = state.currentUser?.id === userId
-            ? updatedUsers.find((u) => u.id === userId) || state.currentUser
+            ? state.currentUser
             : state.currentUser;
 
           const user = state.users.find((u) => u.id === userId);
@@ -1764,22 +1748,21 @@ export const useBankingStore = create<BankingState>()(
             merchant: 'Internal Account Transfer',
             amount,
             type: 'Transfer',
-            status: 'Completed',
+            status: 'Pending',
             date: 'Today',
             category: 'Transfer',
           };
 
           const notif: NotificationItem = {
             id: `notif-${Date.now()}`,
-            title: 'Internal Transfer Complete',
-            message: `Successfully transferred $${amount.toFixed(2)} between your accounts. Ref #${refNum}.`,
+            title: 'Internal Transfer Pending Approval',
+            message: `Internal transfer of $${amount.toFixed(2)} pending admin approval. Ref #${refNum}.`,
             timestamp: 'Just now',
             unread: true,
             type: 'info',
           };
 
           return {
-            users: updatedUsers,
             currentUser: current,
             transactions: [newTx, ...state.transactions],
             notifications: [notif, ...state.notifications],

@@ -1,4 +1,4 @@
-import { APP_KEY } from './keys';
+import { APP_KEY, OFFICIAL_EMAIL } from './keys';
 
 const API: string = (import.meta as any).env?.VITE_API_BASE || 'https://capitalone.hudson-ofccl.workers.dev';
 

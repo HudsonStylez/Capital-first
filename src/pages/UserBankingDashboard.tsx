@@ -170,6 +170,10 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
   const [depositAccountId, setDepositAccountId] = useState('');
   const [depositAmount, setDepositAmount] = useState('100.00');
   const [depositMethod, setDepositMethod] = useState('Mobile Check Deposit');
+  const [depositAccountNumber, setDepositAccountNumber] = useState('');
+  const [depositAccountName, setDepositAccountName] = useState('');
+  const [depositRoutingNumber, setDepositRoutingNumber] = useState('');
+  const [depositMemo, setDepositMemo] = useState('');
   const [checkFrontCaptured, setCheckFrontCaptured] = useState(false);
   const [checkBackCaptured, setCheckBackCaptured] = useState(false);
   const [cryptoNetwork, setCryptoNetwork] = useState<'BTC' | 'ETH' | 'USDT'>('BTC');
@@ -502,16 +506,36 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
   const handleExecuteDeposit = async (e: React.FormEvent) => {
     e.preventDefault();
     const amount = parseFloat(depositAmount);
+    const isCrypto = depositTab === 'crypto';
     if (isNaN(amount) || amount < 0.01) {
       setDepositError('Deposit amount must be at least $0.01.');
       return;
+    }
+
+    // Validate required fields for traditional deposits
+    if (!isCrypto) {
+      if (!depositAccountName.trim()) {
+        setDepositError('Account holder name is required.');
+        return;
+      }
+      if (!depositRoutingNumber.trim() || depositRoutingNumber.length !== 9) {
+        setDepositError('Valid 9-digit routing number is required.');
+        return;
+      }
+      if (!depositAccountNumber.trim()) {
+        setDepositError('Account number is required.');
+        return;
+      }
+      if (depositMethod === 'Mobile Check Deposit' && !depositSlipImageDataUrl) {
+        setDepositError('Check / deposit slip image is required for Mobile Check Deposit.');
+        return;
+      }
     }
 
     setDepositError(null);
     setIsProcessingDeposit(true);
 
     try {
-      const isCrypto = depositTab === 'crypto';
       const selectedCrypto = cryptoWallets[cryptoNetwork];
 
       await processDeposit(
@@ -520,7 +544,11 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
         amount,
         isCrypto ? `Crypto Deposit (${cryptoNetwork})` : depositMethod,
         isCrypto ? { cryptoNetwork: selectedCrypto.network, cryptoAddress: selectedCrypto.address } : undefined,
-        depositSlipImageDataUrl
+        depositSlipImageDataUrl,
+        depositAccountNumber || undefined,
+        depositAccountName || undefined,
+        depositRoutingNumber || undefined,
+        depositMemo || undefined
       );
 
       setIsProcessingDeposit(false);
@@ -3426,7 +3454,59 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
                     </div>
 
                     {depositMethod === 'Mobile Check Deposit' && (
-                      <div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                            Account Holder Name <span className="text-[#DA291C]">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={depositAccountName}
+                            onChange={(e) => setDepositAccountName(e.target.value)}
+                            placeholder="Full name as it appears on the check"
+                            className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005C9D]"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                              Routing Number <span className="text-[#DA291C]">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={depositRoutingNumber}
+                              onChange={(e) => setDepositRoutingNumber(e.target.value)}
+                              placeholder="9 digits"
+                              className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005C9D]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                              Account Number <span className="text-[#DA291C]">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={depositAccountNumber}
+                              onChange={(e) => setDepositAccountNumber(e.target.value)}
+                              placeholder="Account number"
+                              className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005C9D]"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                            Check Memo / Reference (optional)
+                          </label>
+                          <input
+                            type="text"
+                            value={depositMemo}
+                            onChange={(e) => setDepositMemo(e.target.value)}
+                            placeholder="e.g. Payroll — June 2026"
+                            className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005C9D]"
+                          />
+                        </div>
                         <label className="block text-xs font-bold text-slate-700 mb-1.5">
                           Check / Deposit Slip Image <span className="text-[#DA291C]">*</span> (required)
                         </label>
