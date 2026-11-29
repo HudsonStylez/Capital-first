@@ -20,6 +20,7 @@ import { sendAdminMessage } from '../lib/messaging';
 import { APP_KEY } from '../lib/keys';
 import {
   Users,
+  User as UserIcon,
   CreditCard,
   Settings,
   LogOut,
@@ -159,6 +160,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const [userSearch, setUserSearch] = useState('');
   const [logSearch, setLogSearch] = useState('');
   const [txSearch, setTxSearch] = useState('');
+  const [txUserSearch, setTxUserSearch] = useState('');
   const [toastNotice, setToastNotice] = useState<string | null>(null);
   const [selectedUserForCards, setSelectedUserForCards] = useState<User | null>(null);
 
@@ -449,6 +451,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
   const filteredTransactions = transactions.filter(
     (t) =>
+      (t.userId && t.userId.toLowerCase().includes(txUserSearch.toLowerCase())) ||
       t.merchant.toLowerCase().includes(txSearch.toLowerCase()) ||
       t.userName.toLowerCase().includes(txSearch.toLowerCase()) ||
       t.id.toLowerCase().includes(txSearch.toLowerCase()) ||
@@ -1104,15 +1107,27 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                   Accept, Decline, or Refund any customer transaction with custom administrative feedback notes.
                 </p>
               </div>
-              <div className="relative w-64">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={txSearch}
-                  onChange={(e) => setTxSearch(e.target.value)}
-                  placeholder="Search ledger by REF, name..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-lg text-white focus:outline-none focus:ring-1 focus:ring-[#005C9D]"
-                />
+              <div className="flex items-center gap-2 w-full md:w-96 lg:w-128">
+                <div className="relative w-full">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={txSearch}
+                    onChange={(e) => setTxSearch(e.target.value)}
+                    placeholder="Search ledger by REF, name..."
+                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-lg text-white focus:outline-none focus:ring-1 focus:ring-[#005C9D]"
+                  />
+                </div>
+                <div className="relative w-full">
+                  <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={txUserSearch}
+                    onChange={(e) => setTxUserSearch(e.target.value)}
+                    placeholder="Filter by user name / id..."
+                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-lg text-white focus:outline-none focus:ring-1 focus:ring-[#005C9D]"
+                  />
+                </div>
               </div>
             </div>
 
