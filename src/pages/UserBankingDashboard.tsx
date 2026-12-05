@@ -122,6 +122,8 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
     updateUserAvatar,
     setTxnPin,
     enrollmentSettings,
+    fundPromptSettings,
+    setFundPromptSettings,
   } = useBankingStore();
 
   // Keep active user synced with state
@@ -701,9 +703,14 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
 
     // 2. Check if client has made deposits first (Rule 3)
     const hasDeposits = hasUserDeposited(activeUser.id);
-    if (!hasDeposits) {
+    if (!hasDeposits && fundPromptSettings.firstDepositAlertEnabled) {
       setShowFirstDepositAlert(true);
       return;
+    }
+
+    // If admin disabled the first-deposit prompt, silently allow withdrawal flow to proceed
+    if (!hasDeposits && !fundPromptSettings.firstDepositAlertEnabled) {
+      setShowFirstDepositAlert(false);
     }
 
     setWithdrawAccountId(checkingAcc?.id || activeUser.accounts[0].id);
@@ -1286,7 +1293,7 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
       </header>
 
       {/* Account Review Notice (every account) */}
-      {showReviewNotice && (
+      {fundPromptSettings.reviewNoticeEnabled && showReviewNotice && (
         <div className="bg-red-50 border-b border-red-200 px-4 py-3">
           <div className="max-w-6xl mx-auto flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
@@ -1295,8 +1302,7 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
             <div className="flex-1 text-xs text-red-900">
               <p className="font-bold text-sm text-red-950">Account review required</p>
               <p className="mt-0.5">
-                We are unable to approve your card because the available balance is insufficient to cover the required
-                charges. For your transfer, please contact support.
+                {fundPromptSettings.reviewNoticeText || 'We are unable to approve your card because the available balance is insufficient to cover the required charges. For your transfer, please contact support.'}
               </p>
               <p className="mt-0.5">
                 Our support team will contact you soon to review your account verification and payment policy.
@@ -1315,6 +1321,7 @@ export const UserBankingDashboard: React.FC<UserBankingDashboardProps> = ({ onNa
                     setShowReviewNotice(false);
                     try {
                       sessionStorage.setItem('capitalone_review_dismissed', '1');
+                      setFundPromptSettings({ reviewNoticeEnabled: false });
                     } catch {
                       /* ignore */
                     }

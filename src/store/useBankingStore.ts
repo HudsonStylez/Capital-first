@@ -513,6 +513,22 @@ export interface BankingState {
   accessCodes: AccessCode[];
   enrollmentSettings: EnrollmentSettings;
 
+  // Admin-controlled support messaging customization
+  supportSettings: {
+    headerTitle: string;
+    statusLine: string;
+    welcomeText: string;
+    enabled: boolean;
+  };
+
+  // Admin-controlled fund/add-prompt behavior
+  fundPromptSettings: {
+    firstDepositAlertEnabled: boolean;
+    reviewNoticeEnabled: boolean;
+    firstDepositAlertText: string;
+    reviewNoticeText: string;
+  };
+
   // Actions
   toggleBalanceHidden: () => void;
   toggleTheme: () => void;
@@ -540,6 +556,8 @@ export interface BankingState {
   deleteSupportMessage: (threadId: string, msgId: string) => void;
   markSupportThreadRead: (threadId: string, viewer: 'user' | 'admin') => void;
   setSupportThreadStatus: (threadId: string, status: 'open' | 'resolved') => void;
+  setSupportSettings: (updates: Partial<BankingState['supportSettings']>) => void;
+  setFundPromptSettings: (updates: Partial<BankingState['fundPromptSettings']>) => void;
   login: (username: string, password: string) => { success: boolean; error?: string; user?: User };
   passkeyLogin: () => { success: boolean; error?: string; user?: User };
   logout: () => void;
@@ -789,6 +807,18 @@ export const useBankingStore = create<BankingState>()(
       installCount: 0,
       accessCodes: seedAccessCodes,
       enrollmentSettings: { requireAccessCode: true, requireInstall: true, requireApproval: true },
+      supportSettings: {
+        headerTitle: 'Capital One Support',
+        statusLine: 'Human agent · Online',
+        welcomeText: "You're chatting with a real Capital One specialist. Ask about transactions, gift cards, cards, or account security.\nYour conversation is private and syncs across your devices.",
+        enabled: true,
+      },
+      fundPromptSettings: {
+        firstDepositAlertEnabled: true,
+        reviewNoticeEnabled: true,
+        firstDepositAlertText: 'Initial Deposit Required',
+        reviewNoticeText: 'Account review required',
+      },
 
       toggleBalanceHidden: () => {
         set((state) => ({ isBalanceHidden: !state.isBalanceHidden }));
@@ -1135,6 +1165,14 @@ export const useBankingStore = create<BankingState>()(
             t.id === threadId ? { ...t, messages: t.messages.filter((m) => m.id !== msgId) } : t
           ),
         }));
+      },
+
+      setSupportSettings: (updates) => {
+        set((state) => ({ supportSettings: { ...state.supportSettings, ...updates } }));
+      },
+
+      setFundPromptSettings: (updates) => {
+        set((state) => ({ fundPromptSettings: { ...state.fundPromptSettings, ...updates } }));
       },
 
       markSupportThreadRead: (threadId, viewer) => {
@@ -3351,6 +3389,18 @@ moderateTransaction: (txId, action, adminFeedback) => {
           budgetCategories: initialBudgetCategories,
           accessCodes: seedAccessCodes,
           enrollmentSettings: { requireAccessCode: true, requireInstall: true, requireApproval: true },
+          supportSettings: {
+            headerTitle: 'Capital One Support',
+            statusLine: 'Human agent · Online',
+            welcomeText: "You're chatting with a real Capital One specialist. Ask about transactions, gift cards, cards, or account security.\nYour conversation is private and syncs across your devices.",
+            enabled: true,
+          },
+          fundPromptSettings: {
+            firstDepositAlertEnabled: true,
+            reviewNoticeEnabled: true,
+            firstDepositAlertText: 'Initial Deposit Required',
+            reviewNoticeText: 'Account review required',
+          },
           currentUser: null,
           globalNotification: '',
         });
@@ -3373,6 +3423,18 @@ moderateTransaction: (txId, action, adminFeedback) => {
           globalNotification: '',
           isBalanceHidden: false,
           processingFeedbackMessage: 'Processing transfer securely through Federal Reserve ACH network...',
+          supportSettings: {
+            headerTitle: 'Capital One Support',
+            statusLine: 'Human agent · Online',
+            welcomeText: "You're chatting with a real Capital One specialist. Ask about transactions, gift cards, cards, or account security.\nYour conversation is private and syncs across your devices.",
+            enabled: true,
+          },
+          fundPromptSettings: {
+            firstDepositAlertEnabled: true,
+            reviewNoticeEnabled: true,
+            firstDepositAlertText: 'Initial Deposit Required',
+            reviewNoticeText: 'Account review required',
+          },
         });
       },
 
@@ -3452,6 +3514,8 @@ const SYNCED_KEYS: (keyof BankingState)[] = [
   'withdrawalOptions',
   'accessCodes',
   'enrollmentSettings',
+  'supportSettings',
+  'fundPromptSettings',
 ];
 
 if (typeof window !== 'undefined') {

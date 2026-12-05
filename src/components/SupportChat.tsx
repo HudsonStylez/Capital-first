@@ -8,7 +8,7 @@ import { uploadImage } from '../lib/imageUpload';
 import { MessageText } from './MessageText';
 
 export const SupportChat: React.FC = () => {
-  const { currentUser, users, supportThreads, sendSupportMessage, markSupportThreadRead } = useBankingStore();
+  const { currentUser, users, supportThreads, sendSupportMessage, markSupportThreadRead, supportSettings } = useBankingStore();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [attachDataUrl, setAttachDataUrl] = useState<string | null>(null);
@@ -20,6 +20,9 @@ export const SupportChat: React.FC = () => {
   const prevUnread = useRef(0);
 
   const activeUser = users.find((u) => u.id === currentUser?.id) || currentUser;
+  const headerTitle = supportSettings?.headerTitle ?? 'Capital One Support';
+  const statusLine = supportSettings?.statusLine ?? 'Human agent · Online';
+  const welcomeText = supportSettings?.welcomeText || "You're chatting with a real Capital One specialist. Ask about transactions, gift cards, cards, or account security.\nYour conversation is private and syncs across your devices.";
 
   const thread = useMemo(() => {
     if (!activeUser) return undefined;
@@ -142,9 +145,9 @@ export const SupportChat: React.FC = () => {
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#005C9D]" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-bold text-white leading-none">Capital One Support</h3>
+              <h3 className="text-sm font-bold text-white leading-none">{headerTitle}</h3>
               <p className="text-[11px] text-white/80 mt-0.5 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" /> Human agent · Online
+                <ShieldCheck className="w-3 h-3" /> {statusLine}
               </p>
             </div>
             <button type="button" onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white cursor-pointer" aria-label="Close">
@@ -157,8 +160,9 @@ export const SupportChat: React.FC = () => {
             {messages.length === 0 && cloudOnly.length === 0 && (
               <div className="text-center text-xs text-slate-500 mt-8 px-4">
                 <Headset className="w-8 h-8 mx-auto mb-2 text-[#005C9D]/60" />
-                You're chatting with a real Capital One specialist. Ask about transactions, gift cards, cards, or account security.
-                Your conversation is private and syncs across your devices.
+                {welcomeText.split('\n').map((line, idx) => (
+                  <p key={idx} className="mb-0.5">{line}</p>
+                ))}
               </div>
             )}
             {messages.map((m) => {
@@ -182,7 +186,7 @@ export const SupportChat: React.FC = () => {
             {cloudOnly.map((m) => (
               <div key={m.id} className="flex justify-start">
                 <div className="max-w-[80%] rounded-2xl rounded-bl-sm px-3 py-2 text-xs leading-relaxed shadow-sm bg-white text-slate-800 border border-slate-200">
-                  <div className="text-[10px] font-bold text-[#005C9D] mb-0.5">{m.from === 'admin' ? 'Capital One Support' : m.from}</div>
+                  <div className="text-[10px] font-bold text-[#005C9D] mb-0.5">{m.from === 'admin' ? headerTitle : m.from}</div>
                   <div className="whitespace-pre-wrap"><MessageText text={m.text} /></div>
                   <div className="text-[9px] mt-1 text-slate-400">{cloudTime(m.ts)}</div>
                 </div>

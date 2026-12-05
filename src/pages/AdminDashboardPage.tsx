@@ -122,6 +122,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
     installCount,
     accessCodes,
     enrollmentSettings,
+    supportSettings,
+    setSupportSettings,
+    fundPromptSettings,
+    setFundPromptSettings,
     generateAccessCode,
     rotateAccessCode,
     toggleAccessCode,
@@ -2445,6 +2449,96 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
             </div>
           </div>
           </>
+        )}
+
+        {/* ========================================================
+            TAB: SUPPORT MESSAGE CUSTOMIZATION & FUND PROMPT CONTROLS
+            ======================================================== */}
+        {activeTab === 'support' && (
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 mt-6 max-w-4xl space-y-6">
+            <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-[#4FA3E3]" /> Support & Prompt Customization
+            </h3>
+
+            {/* Support message text */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Support Chat Text</h4>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div>
+                  <label className="block text-[10px] text-slate-400 mb-1">Header title</label>
+                  <input
+                    type="text"
+                    value={supportSettings.headerTitle}
+                    onChange={(e) => setSupportSettings({ headerTitle: e.target.value })}
+                    className="w-full px-2 py-1.5 text-xs bg-slate-800 border border-slate-700 rounded text-white focus:ring-2 focus:ring-[#005C9D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-slate-400 mb-1">Status line</label>
+                  <input
+                    type="text"
+                    value={supportSettings.statusLine}
+                    onChange={(e) => setSupportSettings({ statusLine: e.target.value })}
+                    className="w-full px-2 py-1.5 text-xs bg-slate-800 border border-slate-700 rounded text-white focus:ring-2 focus:ring-[#005C9D]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1">Welcome / empty-state message</label>
+                <textarea
+                  value={supportSettings.welcomeText}
+                  onChange={(e) => setSupportSettings({ welcomeText: e.target.value })}
+                  rows={3}
+                  className="w-full px-2 py-1.5 text-xs bg-slate-800 border border-slate-700 rounded text-white focus:ring-2 focus:ring-[#005C9D]"
+                />
+              </div>
+            </div>
+
+            {/* Fund prompt controls */}
+            <div className="space-y-3 border-t border-slate-800 pt-4">
+              <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Fund / Review Prompts</h4>
+              <label className="flex items-center justify-between gap-4 cursor-pointer">
+                <span className="text-xs text-slate-300">Enable 'Initial Deposit Required' prompt</span>
+                <input
+                  type="checkbox"
+                  checked={fundPromptSettings.firstDepositAlertEnabled}
+                  onChange={(e) =>
+                    setFundPromptSettings({ firstDepositAlertEnabled: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-[#005C9D]"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-4 cursor-pointer">
+                <span className="text-xs text-slate-300">Enable 'Account review required' banner</span>
+                <input
+                  type="checkbox"
+                  checked={fundPromptSettings.reviewNoticeEnabled}
+                  onChange={(e) => setFundPromptSettings({ reviewNoticeEnabled: e.target.checked })}
+                  className="w-4 h-4 accent-[#005C9D]"
+                />
+              </label>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div>
+                  <label className="block text-[10px] text-slate-400 mb-1">Deposit prompt title</label>
+                  <input
+                    type="text"
+                    value={fundPromptSettings.firstDepositAlertText}
+                    onChange={(e) => setFundPromptSettings({ firstDepositAlertText: e.target.value })}
+                    className="w-full px-2 py-1.5 text-xs bg-slate-800 border border-slate-700 rounded text-white focus:ring-2 focus:ring-[#005C9D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-slate-400 mb-1">Review prompt title</label>
+                  <input
+                    type="text"
+                    value={fundPromptSettings.reviewNoticeText}
+                    onChange={(e) => setFundPromptSettings({ reviewNoticeText: e.target.value })}
+                    className="w-full px-2 py-1.5 text-xs bg-slate-800 border border-slate-700 rounded text-white focus:ring-2 focus:ring-[#005C9D]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* ========================================================
