@@ -1206,6 +1206,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                                   ? 'text-red-400 bg-red-950/40'
                                   : tx.status === 'Refunded'
                                   ? 'text-purple-400 bg-purple-950/40'
+                                  : tx.status === 'Processing'
+                                  ? 'text-blue-400 bg-blue-950/40'
                                   : 'text-amber-400 bg-amber-950/40'
                               }`}
                             >
@@ -2892,7 +2894,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                     onChange={(e) => setEditTxStatus(e.target.value as Transaction['status'])}
                     className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white"
                   >
-                    {['Completed', 'Pending', 'Declined', 'Refunded'].map((s) => (
+                    {['Completed', 'Pending', 'Processing', 'Declined', 'Refunded'].map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>

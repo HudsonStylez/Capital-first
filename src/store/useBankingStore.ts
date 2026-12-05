@@ -252,7 +252,7 @@ export interface Transaction {
   merchant: string;
   amount: number;
   type: 'Credit Card' | 'Checking' | 'Payment' | 'Withdrawal' | 'Deposit' | 'Transfer' | 'Adjustment' | 'Travel Booking' | 'Stock Investment';
-  status: 'Completed' | 'Pending' | 'Declined' | 'Refunded';
+  status: 'Completed' | 'Pending' | 'Processing' | 'Declined' | 'Refunded';
   date: string;
   category: string;
   destinationDetails?: string;
